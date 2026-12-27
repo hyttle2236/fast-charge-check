@@ -1,0 +1,31 @@
+name: FastChargeCheck
+options:
+  bundleIdPrefix: com.fastchargecheck
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  FastChargeCheck:
+    type: application
+    platform: iOS
+    sources:
+      - Sources/FastChargeCheck
+      - Resources
+    info:
+      path: Sources/FastChargeCheck/Info.plist
+      properties:
+        CFBundleDisplayName: 快充检测
+        UILaunchStoryboardName: ""
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.fastchargecheck.app
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
