@@ -37,9 +37,21 @@ final class BatteryMonitor: ObservableObject {
     func start() {
         UIDevice.current.isBatteryMonitoringEnabled = true
         startDate = Date()
+        loadSamples()
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.refresh() }
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.refresh() }
+        timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             self?.refresh()
+        }
+    }
+    private func saveSamples() {
+        UserDefaults.standard.set(samples.map { [$0.0.timeIntervalSince1970, $0.1] }, forKey: "samples")
+    }
+    private func loadSamples() {
+        if let raw = UserDefaults.standard.array(forKey: "samples") as? [[Double]] {
+            samples = raw.compactMap { $0.count == 2 ? (Date(timeIntervalSince1970: $0[0]), $0[1]) : nil }
+            if samples.count >= 2 { recompute() }
         }
     }
 
@@ -58,9 +70,9 @@ final class BatteryMonitor: ObservableObject {
         if let s = startDate { observeSeconds = Int(Date().timeIntervalSince(s)) }
         guard isCharging, level >= 0 else { return }
         if let last = samples.last {
-            if level > last.1 { samples.append((Date(), level)); recompute() }
+            if level > last.1 { samples.append((Date(), level)); saveSamples(); recompute() }
         } else {
-            samples.append((Date(), level))
+            samples.append((Date(), level)); saveSamples()
         }
     }
 
